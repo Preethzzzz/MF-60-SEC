@@ -54,8 +54,44 @@
   .row .track{height:10px;background:var(--line);border-radius:99px;margin:6px 0;overflow:hidden}
   .row .track i{display:block;height:100%;background:var(--brand);border-radius:99px}
   .row p{margin:0;color:var(--mute);font-size:13.5px}
+  .row p.ret{color:var(--ink);font-weight:600;font-size:13px;margin-top:4px}
   .note{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
   .disc{font-size:12px;color:var(--mute);margin-top:16px;line-height:1.5}
+  /* learn more: banners, basics, cannon + bubbles, cloud */
+  .learn{margin-top:26px;display:grid;gap:14px}
+  .mega{background:var(--brand);color:var(--on-brand);border-radius:18px;padding:28px 22px}
+  .mega small{display:block;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.75}
+  .mega h2{font-size:26px;line-height:1.2;margin:6px 0 8px;text-wrap:balance}
+  .mega p{margin:0;font-size:15px}
+  .mega.alt{background:var(--blue);color:#fff}
+  .mega-btn{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--on-brand);color:#fff;font-weight:700;font-size:16px}
+  .mega-btn:hover{opacity:.92}
+  .basics{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+  .basics p{margin:12px 0;font-size:15px;line-height:1.6}
+  .stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .cannon{position:absolute;top:0;left:50%;width:120px;height:84px;margin-left:-60px;color:var(--ink)}
+  .cannon.recoil{animation:recoil .35s ease-out}
+  @keyframes recoil{0%{transform:translateY(0)}30%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+  .bub{position:absolute;display:grid;place-items:center;padding:6px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;transition:box-shadow .15s}
+  .bub.eq{background:var(--brand-l);border-color:var(--brand)}
+  .bub.debt{border-color:var(--blue)}
+  .bub:hover,.bub:focus-visible,.bub.on{box-shadow:0 0 0 4px var(--brand-l);outline:none}
+  .bub.float{animation:bob 3.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .cloudbox{display:flex;justify-content:center;min-height:200px;padding-top:34px}
+  .hint{color:var(--mute);font-size:14px;margin:0;align-self:center}
+  .cloud{position:relative;width:100%;max-width:420px;background:var(--card);border-radius:44px;padding:24px 28px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.16));animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .cloud .puff{position:absolute;background:var(--card);border-radius:50%}
+  .cloud .p1{width:64px;height:64px;left:34px;top:-26px}
+  .cloud .p2{width:54px;height:54px;right:48px;top:-22px}
+  .cloud .p3{width:60px;height:60px;left:14px;bottom:-20px}
+  .cloud .t1{width:16px;height:16px;left:46%;top:-44px}
+  .cloud .t2{width:9px;height:9px;left:calc(46% + 12px);top:-58px}
+  .cloud .cin{position:relative}
+  .cloud b{font-size:17px;color:var(--ink)}
+  .cloud p{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){.bub.float,.cannon.recoil,.cloud{animation:none}}
   .hidden{display:none}
 </style>
 </head>
@@ -106,6 +142,35 @@ const CAT = {
   elss:  {n:"ELSS (Tax Saving)",w:"Equity fund with 3-year lock-in. 80C benefit applies only under the old tax regime."}
 };
 
+/* ---------- Category-average returns (Value Research, calendar years to 2025) ----------
+   CAGR over the last n calendar years: n = 1, 3, 5, 10. "w<n>" = worst calendar year in that window.
+   Derived from Value Research's yearly category-average series. Large Cap has data from 2021 only. */
+const RET = {
+  large: {"1":8.9,"3":16.6,"5":16.0,"w1":8.9,"w3":8.9,"w5":3.8},
+  flexi: {"1":4.6,"3":17.7,"5":17.2,"10":14.8,"w1":4.6,"w3":4.6,"w5":1.8,"w10":-4.2},
+  mid:   {"1":3.0,"3":23.0,"5":22.8,"10":17.4,"w1":3.0,"w3":3.0,"w5":3.0,"w10":-10.8},
+  small: {"1":-4.3,"3":21.2,"5":24.1,"10":18.0,"w1":-4.3,"w3":-4.3,"w5":-4.3,"w10":-18.4},
+  hybrid:{"1":6.5,"3":13.7,"5":12.5,"10":11.3,"w1":6.5,"w3":6.5,"w5":4.9,"w10":3.0},
+  debt:  {"1":7.9,"3":7.8,"5":6.6,"10":7.1,"w1":7.9,"w3":7.3,"w5":4.7,"w10":4.7},
+  liquid:{"1":6.5,"3":7.0,"5":5.8,"10":6.1,"w1":6.5,"w3":6.5,"w5":3.4,"w10":3.4},
+  gold:  {"1":78.2,"3":34.5,"5":21.6,"10":18.3,"w1":78.2,"w3":13.9,"w5":-3.7,"w10":-3.7},
+  elss:  {"1":4.8,"3":17.7,"5":17.6,"10":15.0,"w1":4.8,"w3":4.8,"w5":3.2,"w10":-5.3}
+};
+// which return periods to show for each horizon bucket (longest first)
+const SHOW = {0:[1], 1:[3,1], 2:[5,3], 3:[5,3], 4:[10,5]};
+function pct(v){ return (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }
+function retLine(cat, hz){
+  const d = RET[cat]; if (!d) return null;
+  const want = SHOW[hz];
+  const have = want.filter(n => d[String(n)] !== undefined);
+  const parts = have.map(n => n + "Y " + pct(d[String(n)]));
+  let txt = "Category average per year: " + parts.join(" · ");
+  if (have.length && have[0] > 1) txt += " · Lowest year in " + have[0] + "Y: " + pct(d["w" + have[0]]);
+  if (have.length < want.length) txt += " · " + want.filter(n => !have.includes(n)).join(", ") + "Y not available yet";
+  if (!have.length) txt = "Category average data not available yet";
+  return txt;
+}
+
 /* ---------- Allocation table: horizon x profile (each sums to 100) ---------- */
 // profile: 0 conservative, 1 moderate, 2 aggressive
 const ALLOC = {
@@ -135,6 +200,108 @@ function el(tag, attrs, kids){
   return e;
 }
 function inr(n){ return "₹" + Math.round(n).toLocaleString("en-IN"); }
+
+/* ---------- Learn more: MF basics + category bubbles ---------- */
+const BASICS = [
+  "A mutual fund collects money from many investors and puts it in one large pool. A professional fund manager then invests that pool in shares, bonds, gold or a mix, based on the goal the scheme has stated. You own units of the fund, and the price of one unit is called the NAV.",
+  "You can start with a small amount, either as a one-time investment or as a monthly SIP. Because the money is spread across many holdings, one company doing badly matters less. Mutual funds are regulated by SEBI, but returns are not guaranteed and the value of your units can go up and down.",
+  "Which type suits you depends on your goal and how long you can stay invested. Equity funds are generally meant for longer periods, while debt and liquid funds are generally used for shorter ones. Also check the expense ratio, and note that Direct plans cost less than Regular plans."
+];
+const BUBBLES = [
+  {t:"Large Cap", g:"eq",   m:"Invests mainly in the 100 biggest listed companies by market value (at least 80% of the fund, as per SEBI). These are well-established businesses, so the ups and downs are usually smaller than in mid and small cap funds, though it is still equity and can fall."},
+  {t:"Mid Cap",   g:"eq",   m:"Invests mainly in companies ranked 101 to 250 by market value (at least 65% of the fund). They have room to grow faster than big companies, but they usually swing more."},
+  {t:"Small Cap", g:"eq",   m:"Invests mainly in companies ranked 251 and below by market value (at least 65% of the fund). It has the highest growth potential and the biggest swings, so it usually needs a long holding period."},
+  {t:"Flexi Cap", g:"eq",   m:"Invests at least 65% in equity, and the fund manager is free to move between large, mid and small companies as they see fit."},
+  {t:"Hybrid",    g:"mix",  m:"Mixes equity with debt, and sometimes gold, in one fund. The equity part aims for growth and the debt part tries to soften the falls. Balanced Advantage funds change this mix as markets move."},
+  {t:"Debt",      g:"debt", m:"Lends money by buying bonds and other fixed-income instruments issued by governments and companies. Usually steadier than equity, but not risk-free, since interest rate changes and the borrower's credit quality can affect returns."},
+  {t:"Liquid",    g:"debt", m:"A type of debt fund that invests in very short-term instruments maturing within 91 days. It is meant for keeping money for days or weeks, which is why it is often used for an emergency fund."},
+  {t:"Gold",      g:"mix",  m:"Invests in gold, usually through gold ETFs. Its price follows gold, which often moves differently from shares, so some investors use it to diversify."},
+  {t:"ELSS",      g:"eq",   m:"An equity fund that qualifies for a tax deduction under Section 80C (old tax regime only). It comes with a 3-year lock-in, so you cannot withdraw during that time."}
+];
+const CANNON_SVG = '<svg class="cannon" viewBox="0 0 120 84" aria-hidden="true"><circle cx="60" cy="16" r="18" fill="currentColor"/><rect x="44" y="20" width="32" height="46" rx="7" fill="currentColor"/><rect x="39" y="58" width="42" height="12" rx="5" fill="currentColor"/><rect x="54" y="8" width="12" height="8" rx="3" fill="var(--card)" opacity=".5"/></svg>';
+
+function learn(){
+  const wrap = el("div",{class:"learn"});
+
+  const mega = el("div",{class:"mega"});
+  mega.append(el("small",{text:"New to mutual funds?"}),
+              el("h2",{text:"Want to know more about mutual funds?"}),
+              el("p",{text:"A quick read in plain language. No jargon."}));
+  const yes = el("button",{class:"mega-btn",type:"button",text:"Yes, show me"});
+  mega.appendChild(yes);
+
+  const basics = el("div",{class:"basics hidden"});
+  BASICS.forEach(t => basics.appendChild(el("p",{text:t})));
+
+  const mega2 = el("div",{class:"mega alt hidden"});
+  mega2.append(el("h2",{text:"Want to know about the categories?"}),
+               el("p",{text:"Tap below and watch them fire out."}));
+  const go = el("button",{class:"mega-btn",type:"button",text:"Click here"});
+  mega2.appendChild(go);
+
+  const area = el("div",{class:"hidden"});
+  const stage = el("div",{class:"stage"});
+  stage.insertAdjacentHTML("afterbegin", CANNON_SVG);   // static markup, no user input
+  const cloudbox = el("div",{class:"cloudbox"});
+  const hint = () => cloudbox.replaceChildren(el("p",{class:"hint",text:"Tap any bubble to see what it means."}));
+  area.append(stage, cloudbox);
+  hint();
+
+  function showCloud(b){
+    const c = el("div",{class:"cloud"});
+    ["p1","p2","p3","t1","t2"].forEach(n => c.appendChild(el("span",{class:"puff " + n})));
+    c.appendChild(el("div",{class:"cin"},[el("b",{text:b.t}), el("p",{text:b.m})]));
+    cloudbox.replaceChildren(c);
+  }
+
+  function fire(){
+    stage.querySelectorAll(".bub").forEach(n => n.remove());
+    const W = stage.clientWidth || 320, cols = 3, top = 104, cellH = 108, cellW = W / cols;
+    const d = Math.max(60, Math.min(92, cellW - 26));
+    stage.style.height = (top + cellH * 3 + 6) + "px";
+    const jit = [[-3,2],[4,-2],[-2,3],[3,1],[-4,-2],[2,3],[-1,-3],[4,2],[-3,1]];
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cannon = stage.querySelector(".cannon");
+    if (cannon && !reduce){ cannon.classList.remove("recoil"); void cannon.getBoundingClientRect(); cannon.classList.add("recoil"); }
+    BUBBLES.forEach((b,i) => {
+      const cx = cellW * (i % cols + .5) + jit[i][0];
+      const cy = top + cellH * (Math.floor(i / cols) + .5) + jit[i][1];
+      const n = el("button",{class:"bub " + b.g,type:"button",text:b.t});
+      n.style.width = n.style.height = d + "px";
+      n.style.left = (cx - d / 2) + "px";
+      n.style.top = (cy - d / 2) + "px";
+      n.onclick = () => {
+        stage.querySelectorAll(".bub.on").forEach(x => x.classList.remove("on"));
+        n.classList.add("on");
+        showCloud(b);
+      };
+      if (!reduce){
+        n.style.opacity = "0";
+        n.style.transform = "translate(" + (W / 2 - cx) + "px," + (66 - cy) + "px) scale(.15)";
+      }
+      stage.appendChild(n);
+      if (!reduce){
+        n.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          n.style.transition = "transform .8s cubic-bezier(.2,1.2,.4,1) " + (i * .12) + "s, opacity .3s " + (i * .12) + "s";
+          n.style.opacity = "1";
+          n.style.transform = "";
+        });
+        setTimeout(() => {
+          n.style.transition = "";
+          n.style.animationDelay = (i * .25) + "s";
+          n.classList.add("float");
+        }, 1000 + i * 120);
+      }
+    });
+  }
+
+  yes.onclick = () => { yes.classList.add("hidden"); basics.classList.remove("hidden"); mega2.classList.remove("hidden"); };
+  go.onclick  = () => { go.classList.add("hidden"); area.classList.remove("hidden"); hint(); fire(); };
+
+  wrap.append(mega, basics, mega2, area);
+  return wrap;
+}
 
 /* ---------- Screens ---------- */
 function intro(){
@@ -231,19 +398,23 @@ function result(){
     kids.push(el("div",{class:"row"},[
       el("div",{class:"top"},[el("span",{text:CAT[k].n}),el("span",{text:v + "%"})]),
       el("div",{class:"track"},[fill]),
-      el("p",{text:CAT[k].w})
+      el("p",{text:CAT[k].w}),
+      ...(retLine(k,hz) ? [el("p",{class:"ret",text:retLine(k,hz)})] : [])
     ]));
   });
 
   if (ans.goal === "tax"){
     kids.push(el("div",{class:"row"},[
       el("div",{class:"top"},[el("span",{text:CAT.elss.n}),el("span",{text:"Optional"})]),
-      el("p",{text:CAT.elss.w})
+      el("p",{text:CAT.elss.w}),
+      el("p",{class:"ret",text:retLine("elss",hz)})
     ]));
   }
   notes.forEach(n => kids.push(el("div",{class:"note",text:n})));
 
+  kids.push(el("div",{class:"note",text:"Returns shown are category averages from Value Research, as yearly compounded returns over calendar years up to 2025. They describe the category, not any scheme. Past performance may or may not be sustained in the future."}));
   kids.push(el("div",{class:"note",text:"Next step: explore funds in these categories on Groww and compare them on cost, consistency and your own comfort with risk."}));
+  kids.push(learn());
   kids.push(Object.assign(el("button",{class:"ghost",text:"Start over"}),{onclick:()=>{for(const k in ans)delete ans[k];intro();}}));
   app.replaceChildren(...kids);
 }
